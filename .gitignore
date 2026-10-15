@@ -1,0 +1,20 @@
+# ---------------------------------------------------------------------
+#  AppWebAvChristianPisco - reglas de exclusion
+# ---------------------------------------------------------------------
+
+# Notas internas del agente (no forman parte de la aplicacion)
+webapppolimusicv1_asp/.workbuddy-ai/
+
+# Capturas y vista previa de diseno
+webapppolimusicv1_asp/docs/
+webapppolimusicv1_asp/preview-diseno.html
+
+# Scripts de despliegue local
+webapppolimusicv1_asp/deploy.bat
+webapppolimusicv1_asp/verificar.bat
+
+# Temporales
+*.log
+*.tmp
+Thumbs.db
+desktop.ini
