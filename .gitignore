@@ -17,4 +17,9 @@ webapppolimusicv1_asp/verificar.bat
 *.log
 *.tmp
 Thumbs.db
+.vs
 desktop.ini
+bin
+obj
+*.csproj.user
+packages
