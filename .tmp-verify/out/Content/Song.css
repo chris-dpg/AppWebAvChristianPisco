@@ -1,0 +1,978 @@
+/* ============================================================
+   PoliMusic - Song.aspx
+   Interfaz de reproductor inspirada en Spotify, pero con el
+   color de acento NEGRO en lugar del verde clasico.
+
+   Como el acento es negro, todos los elementos activos
+   (boton de play, progreso, chips, estado "sonando") se
+   dibujan en #000000 con un anillo blanco para separarlos
+   de las superficies oscuras. Al pasar el mouse el boton se
+   invierte a blanco con el icono negro.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. Ajustes sobre la pagina maestra (Site.Master)
+   ------------------------------------------------------------ */
+body {
+    background: #000000;
+}
+
+.navbar.bg-dark {
+    background: #000000 !important;
+    border-bottom: 1px solid #1e1e1e;
+}
+
+.container.body-content {
+    max-width: 100%;
+    margin-top: 14px;
+    padding: 0 14px 14px 14px;
+}
+
+/* La barra de reproduccion reemplaza al pie de pagina generico */
+.body-content > hr,
+.body-content > footer {
+    display: none;
+}
+
+/* La pagina usa su propio ancho, sin el limite de 280px del sitio */
+.pm-shell input {
+    max-width: none;
+}
+
+/* ------------------------------------------------------------
+   2. Estructura general
+   ------------------------------------------------------------ */
+.pm-shell {
+    --pm-bg: #080808;
+    --pm-panel: #121212;
+    --pm-panel-2: #181818;
+    --pm-panel-3: #212121;
+    --pm-line: #2b2b2b;
+    --pm-text: #ffffff;
+    --pm-muted: #a0a0a0;
+    --pm-accent: #000000;
+    --pm-ring: rgba(255, 255, 255, 0.30);
+    --pm-ring-strong: #ffffff;
+    --pm-track: #9c9c9c;
+    --pm-radius: 14px;
+
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) 92px;
+    gap: 10px;
+    height: calc(100vh - 84px);
+    min-height: 600px;
+    color: var(--pm-text);
+    font-family: "Segoe UI", "Circular", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+}
+
+.pm-shell *,
+.pm-shell *::before,
+.pm-shell *::after {
+    box-sizing: border-box;
+}
+
+.pm-shell button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.pm-app {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 10px;
+    min-height: 0;
+}
+
+/* ------------------------------------------------------------
+   3. Barra lateral
+   ------------------------------------------------------------ */
+.pm-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+}
+
+.pm-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 2px 6px 0 6px;
+}
+
+.pm-brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--pm-accent);
+    border: 1px solid var(--pm-ring);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    color: var(--pm-text);
+    flex: 0 0 auto;
+}
+
+.pm-brand-name {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+}
+
+.pm-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 4px;
+}
+
+.pm-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--pm-muted);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14.5px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.pm-nav-item:hover {
+    color: var(--pm-text);
+    text-decoration: none;
+}
+
+.pm-nav-item.pm-is-active {
+    color: var(--pm-text);
+    background: var(--pm-accent);
+    border: 1px solid var(--pm-ring);
+    box-shadow: inset 3px 0 0 var(--pm-ring-strong);
+}
+
+.pm-nav-ico {
+    width: 22px;
+    text-align: center;
+    font-size: 16px;
+}
+
+/* Biblioteca */
+.pm-library {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--pm-panel);
+    border-radius: var(--pm-radius);
+    padding: 12px 8px 8px 8px;
+}
+
+.pm-library-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 8px 10px 8px;
+    color: var(--pm-muted);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.pm-chip {
+    background: var(--pm-accent);
+    border: 1px solid var(--pm-ring);
+    color: var(--pm-text);
+    border-radius: 999px;
+    padding: 1px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+.pm-library-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.pm-lib-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--pm-text);
+    text-align: left;
+    transition: background-color 0.15s ease;
+}
+
+.pm-lib-row:hover {
+    background: var(--pm-panel-3);
+}
+
+.pm-lib-row.pm-is-playing {
+    background: var(--pm-panel-3);
+    box-shadow: inset 2px 0 0 var(--pm-ring-strong);
+}
+
+.pm-lib-thumb {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--pm-text);
+    background: linear-gradient(140deg, #3a3a3a 0%, #0a0a0a 100%);
+    border: 1px solid var(--pm-line);
+}
+
+.pm-lib-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.pm-lib-name {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pm-lib-meta {
+    font-size: 12px;
+    color: var(--pm-muted);
+}
+
+.pm-lib-row.pm-is-playing .pm-lib-name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Tarjeta inferior de la barra lateral */
+.pm-sidebar-card {
+    background: var(--pm-panel);
+    border-radius: var(--pm-radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pm-sidebar-card h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.pm-sidebar-card p {
+    margin: 0;
+    color: var(--pm-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+/* ------------------------------------------------------------
+   4. Botones
+   ------------------------------------------------------------ */
+.pm-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--pm-accent);
+    color: var(--pm-text);
+    border: 1px solid var(--pm-ring);
+    border-radius: 999px;
+    padding: 11px 20px;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pm-btn-primary:hover {
+    transform: scale(1.04);
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+}
+
+.pm-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--pm-muted);
+    border: 1px solid var(--pm-line);
+    border-radius: 999px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.pm-btn-ghost:hover {
+    color: var(--pm-text);
+    border-color: var(--pm-ring);
+    text-decoration: none;
+}
+
+/* ------------------------------------------------------------
+   5. Panel principal
+   ------------------------------------------------------------ */
+.pm-main {
+    position: relative;
+    min-height: 0;
+    overflow-y: auto;
+    border-radius: var(--pm-radius);
+    background:
+        radial-gradient(1100px 420px at 10% -12%, #2c2c2c 0%, rgba(18, 18, 18, 0) 60%),
+        linear-gradient(180deg, #191919 0%, var(--pm-panel) 45%, var(--pm-panel) 100%);
+}
+
+.pm-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 22px;
+    background: rgba(8, 8, 8, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.pm-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(420px, 100%);
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--pm-panel-3);
+    border: 1px solid transparent;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.pm-search:focus-within {
+    border-color: var(--pm-ring);
+    background: #1d1d1d;
+}
+
+.pm-search-ico {
+    display: inline-flex;
+    color: var(--pm-muted);
+}
+
+/* Iconos de linea, para que el dibujo sea siempre monocromatico */
+.pm-ico {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pm-search input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: var(--pm-text);
+    font-size: 13.5px;
+    font-family: inherit;
+}
+
+.pm-search input::placeholder {
+    color: #8a8a8a;
+}
+
+.pm-session {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--pm-accent);
+    border: 1px solid var(--pm-ring);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pm-text);
+    white-space: nowrap;
+}
+
+.pm-session-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+}
+
+/* Encabezado */
+.pm-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding: 32px 22px 20px 22px;
+}
+
+.pm-hero-eyebrow {
+    display: inline-block;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--pm-muted);
+}
+
+.pm-hero h1 {
+    margin: 0;
+    font-size: clamp(26px, 4vw, 44px);
+    line-height: 1.1;
+    letter-spacing: -1px;
+    font-weight: 800;
+    color: var(--pm-text);
+}
+
+.pm-hero-sub {
+    margin: 10px 0 0 0;
+    color: var(--pm-muted);
+    font-size: 13.5px;
+}
+
+.pm-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ------------------------------------------------------------
+   6. Grilla de canciones
+   ------------------------------------------------------------ */
+.pm-content {
+    padding: 4px 22px 28px 22px;
+}
+
+.pm-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.pm-section-head h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+}
+
+.pm-section-head span {
+    color: var(--pm-muted);
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.pm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
+    gap: 16px;
+}
+
+.pm-card {
+    position: relative;
+    padding: 14px 14px 16px 14px;
+    border-radius: 10px;
+    background: var(--pm-panel-2);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.pm-card:hover {
+    background: var(--pm-panel-3);
+    transform: translateY(-2px);
+}
+
+.pm-card:focus-visible {
+    outline: 2px solid var(--pm-ring-strong);
+    outline-offset: 2px;
+}
+
+.pm-card.pm-is-playing {
+    border-color: var(--pm-ring);
+    background: var(--pm-panel-3);
+}
+
+.pm-cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    color: #f2f2f2;
+    background: linear-gradient(140deg, #3a3a3a 0%, #0b0b0b 100%);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+}
+
+.pm-card:nth-child(4n + 2) .pm-cover {
+    background: linear-gradient(140deg, #4a4a4a 0%, #101010 100%);
+}
+
+.pm-card:nth-child(4n + 3) .pm-cover {
+    background: linear-gradient(160deg, #262626 0%, #000000 100%);
+}
+
+.pm-card:nth-child(4n + 4) .pm-cover {
+    background: linear-gradient(120deg, #5a5a5a 0%, #151515 100%);
+}
+
+.pm-cover-note {
+    opacity: 0.85;
+    transform: translateY(-2px);
+}
+
+/* Boton de play negro (el equivalente al verde de Spotify) */
+.pm-play-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--pm-ring);
+    background: var(--pm-accent);
+    color: var(--pm-text);
+    font-size: 15px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(8px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7);
+    transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pm-card:hover .pm-play-btn,
+.pm-card.pm-is-playing .pm-play-btn,
+.pm-play-btn:focus-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.pm-play-btn:hover {
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+    transform: scale(1.06);
+}
+
+.pm-card-title {
+    margin: 12px 0 4px 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pm-card-meta {
+    color: var(--pm-muted);
+    font-size: 12px;
+}
+
+.pm-card.pm-is-playing .pm-card-title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Ecualizador animado de la cancion que esta sonando */
+.pm-eq {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    display: none;
+    align-items: flex-end;
+    gap: 3px;
+    height: 18px;
+}
+
+.pm-card.pm-is-playing .pm-eq {
+    display: flex;
+}
+
+.pm-eq span {
+    width: 3px;
+    border-radius: 2px;
+    background: var(--pm-text);
+    animation: pm-eq-bounce 0.9s ease-in-out infinite;
+}
+
+.pm-eq span:nth-child(1) {
+    height: 60%;
+    animation-delay: 0s;
+}
+
+.pm-eq span:nth-child(2) {
+    height: 100%;
+    animation-delay: 0.18s;
+}
+
+.pm-eq span:nth-child(3) {
+    height: 45%;
+    animation-delay: 0.36s;
+}
+
+@keyframes pm-eq-bounce {
+    0%, 100% { transform: scaleY(0.35); }
+    50% { transform: scaleY(1); }
+}
+
+/* Estado vacio y mensajes */
+.pm-empty {
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--pm-muted);
+    border: 1px dashed var(--pm-line);
+    border-radius: var(--pm-radius);
+}
+
+.pm-empty strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--pm-text);
+    font-size: 16px;
+}
+
+.pm-alert {
+    display: block;
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--pm-panel-3);
+    border-left: 3px solid var(--pm-ring-strong);
+    color: #f0f0f0;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+/* ------------------------------------------------------------
+   7. Barra de reproduccion
+   ------------------------------------------------------------ */
+.pm-audio {
+    display: none;
+}
+
+.pm-player {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(300px, 42%) minmax(150px, 1fr);
+    align-items: center;
+    gap: 18px;
+    padding: 0 18px;
+    background: #050505;
+    border: 1px solid var(--pm-line);
+    border-radius: var(--pm-radius);
+}
+
+.pm-player-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.pm-player-thumb {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: var(--pm-text);
+    background: linear-gradient(140deg, #3a3a3a 0%, #080808 100%);
+    border: 1px solid var(--pm-line);
+}
+
+.pm-player-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.pm-player-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pm-player-artist {
+    font-size: 11.5px;
+    color: var(--pm-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pm-player-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.pm-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.pm-ctrl {
+    background: transparent;
+    border: 0;
+    color: var(--pm-muted);
+    font-size: 15px;
+    line-height: 1;
+    padding: 4px;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.pm-ctrl:hover {
+    color: var(--pm-text);
+    transform: scale(1.1);
+}
+
+.pm-ctrl-play {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--pm-ring);
+    background: var(--pm-accent);
+    color: var(--pm-text);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.65);
+    transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pm-ctrl-play:hover {
+    transform: scale(1.07);
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+}
+
+.pm-timeline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.pm-time {
+    min-width: 34px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--pm-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Rango: la parte reproducida queda negra sobre una pista gris */
+.pm-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+    background: linear-gradient(to right,
+        #000000 0%,
+        #000000 var(--p, 0%),
+        var(--pm-track) var(--p, 0%),
+        var(--pm-track) 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* El pulgar queda siempre visible: sobre una pista oscura es la
+   referencia que hace legible el avance negro de la barra. */
+.pm-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #000000;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5);
+    transition: transform 0.15s ease;
+}
+
+.pm-range:hover::-webkit-slider-thumb,
+.pm-range:focus::-webkit-slider-thumb {
+    transform: scale(1.2);
+}
+
+.pm-range::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2px solid #000000;
+}
+
+.pm-player-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.pm-volume-ico {
+    display: inline-flex;
+    color: var(--pm-muted);
+}
+
+.pm-volume-range {
+    max-width: 110px;
+}
+
+.pm-plays-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--pm-accent);
+    border: 1px solid var(--pm-ring);
+    color: var(--pm-text);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------------------
+   8. Barras de desplazamiento
+   ------------------------------------------------------------ */
+.pm-main::-webkit-scrollbar,
+.pm-library-list::-webkit-scrollbar {
+    width: 12px;
+}
+
+.pm-main::-webkit-scrollbar-thumb,
+.pm-library-list::-webkit-scrollbar-thumb {
+    background: #3a3a3a;
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 8px;
+}
+
+.pm-main::-webkit-scrollbar-thumb:hover,
+.pm-library-list::-webkit-scrollbar-thumb:hover {
+    background: #565656;
+    background-clip: content-box;
+}
+
+.pm-main::-webkit-scrollbar-track,
+.pm-library-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* ------------------------------------------------------------
+   9. Adaptacion a pantallas pequenas
+   ------------------------------------------------------------ */
+@media (max-width: 1080px) {
+    .pm-app {
+        grid-template-columns: 240px minmax(0, 1fr);
+    }
+
+    .pm-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+}
+
+@media (max-width: 860px) {
+    .pm-shell {
+        grid-template-rows: minmax(0, 1fr) 150px;
+        height: calc(100vh - 78px);
+    }
+
+    .pm-app {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pm-sidebar {
+        display: none;
+    }
+
+    .pm-player {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        gap: 6px;
+        padding: 10px 14px;
+        align-content: center;
+    }
+
+    .pm-player-right {
+        display: none;
+    }
+
+    .pm-hero {
+        padding: 22px 16px 16px 16px;
+    }
+
+    .pm-content {
+        padding: 4px 16px 22px 16px;
+    }
+
+    .pm-toolbar {
+        padding: 12px 16px;
+    }
+
+    .pm-session {
+        display: none;
+    }
+}

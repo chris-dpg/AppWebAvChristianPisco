@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<preserve resultType="3" virtualPath="/C:/Users/ACER/AppData/Local/Programs/WorkBuddyAI/resources/vendor/PortableGit/Song.aspx" hash="30e425a46" filehash="4846e9d0a278d5b5" flags="110000" assembly="App_Web_r5j405ry" type="ASP.song_aspx">
+    <filedeps>
+        <filedep name="/C:/Users/ACER/AppData/Local/Programs/WorkBuddyAI/resources/vendor/PortableGit/Site.Master" />
+        <filedep name="/C:/Users/ACER/AppData/Local/Programs/WorkBuddyAI/resources/vendor/PortableGit/Song.aspx" />
+    </filedeps>
+</preserve>
