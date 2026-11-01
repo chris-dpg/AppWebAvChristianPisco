@@ -3,15 +3,15 @@
 # ---------------------------------------------------------------------
 
 # Notas internas del agente (no forman parte de la aplicacion)
-webapppolimusicv1_asp/.workbuddy-ai/
+WebAppPoliMusicV1/.workbuddy-ai/
 
 # Capturas y vista previa de diseno
-webapppolimusicv1_asp/docs/
-webapppolimusicv1_asp/preview-diseno.html
+WebAppPoliMusicV1/docs/
+WebAppPoliMusicV1/preview-diseno.html
 
 # Scripts de despliegue local
-webapppolimusicv1_asp/deploy.bat
-webapppolimusicv1_asp/verificar.bat
+WebAppPoliMusicV1/deploy.bat
+WebAppPoliMusicV1/verificar.bat
 
 # Temporales
 *.log
@@ -23,3 +23,14 @@ bin
 obj
 *.csproj.user
 packages
+
+# Cachés y herramientas locales; no son parte del código fuente
+/.tmp-verify/
+/_users_acer_appdata_local_programs_workbuddyai_resources_vendor_portablegit/
+/WebAppPoliMusicV3_/
+**/.workbuddy-ai/
+
+# Copias redundantes de recursos (cada aplicación conserva sus archivos)
+/PlaylistImages/
+/SongFiles/
+/UserImages/
