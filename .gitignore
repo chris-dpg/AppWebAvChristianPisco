@@ -3,15 +3,15 @@
 # ---------------------------------------------------------------------
 
 # Notas internas del agente (no forman parte de la aplicacion)
-WebAppPoliMusicV1/.workbuddy-ai/
+webapppolimusicv1_asp/.workbuddy-ai/
 
 # Capturas y vista previa de diseno
-WebAppPoliMusicV1/docs/
-WebAppPoliMusicV1/preview-diseno.html
+webapppolimusicv1_asp/docs/
+webapppolimusicv1_asp/preview-diseno.html
 
 # Scripts de despliegue local
-WebAppPoliMusicV1/deploy.bat
-WebAppPoliMusicV1/verificar.bat
+webapppolimusicv1_asp/deploy.bat
+webapppolimusicv1_asp/verificar.bat
 
 # Temporales
 *.log

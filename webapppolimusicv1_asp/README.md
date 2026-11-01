@@ -70,7 +70,7 @@ La aplicación debe quedar en `C:\inetpub\wwwroot\webapppolimusicv1_asp`.
 ### Opción B — copia manual
 
 ```bat
-xcopy /E /I /Y "C:\ruta\WebAppPoliMusicV1" "C:\inetpub\wwwroot\webapppolimusicv1_asp"
+xcopy /E /I /Y "C:\ruta\webapppolimusicv1_asp" "C:\inetpub\wwwroot\webapppolimusicv1_asp"
 icacls "C:\inetpub\wwwroot\webapppolimusicv1_asp" /grant "IIS_IUSRS:(OI)(CI)(RX)" /T
 %SystemRoot%\System32\inetsrv\appcmd.exe set config /section:asp /enableParentPaths:true
 iisreset
@@ -312,5 +312,3 @@ Tras las pruebas, la base quedó **igual que al inicio**: 5 usuarios, 5 cancione
 5 artistas, 5 álbumes, 5 playlists, 13 filas en `TBL_PLAYLIST_SONG`, 14 en
 `TBL_TRACKLIST` y 10 en `TBL_PLAYER`, con los `PLAYS` originales (0, 1, 2, 3, 4).
 El único dato añadido de forma permanente es el usuario **`epn.fis`**.
-
-La carpeta del código fuente en este repositorio es `WebAppPoliMusicV1/`. El alias y la carpeta de despliegue IIS `webapppolimusicv1_asp` de los ejemplos pueden conservarse.

@@ -6,6 +6,6 @@
     <Project Path="WebAppPoliMusicV3/BLL.PoliMusicV3/BLL.PoliMusicV3.csproj" Id="4f000f9c-45a9-4524-9546-f1c6ad019b55" />
     <Project Path="WebAppPoliMusicV3/DAL.PoliMusicV3/DAL.PoliMusicV3.csproj" Id="6187fa2e-73bd-4ff0-9739-b2fc9c5440b4" />
     <Project Path="WebAppPoliMusicV3/EntityLayer.PoliMusicV3/EntityLayer.PoliMusicV3.csproj" Id="6ff3b6e5-0f92-4b4d-8596-264f07344d1c" />
-    <Project Path="WebAppPoliMusicV3/Web/WebAppPoliMusicV3.csproj" Id="693c707d-69a1-4a0b-aef8-9fa4fadf1b53" />
+    <Project Path="WebAppPoliMusicV3/WebAppPoliMusicV3.csproj" Id="693c707d-69a1-4a0b-aef8-9fa4fadf1b53" />
   </Folder>
 </Solution>
