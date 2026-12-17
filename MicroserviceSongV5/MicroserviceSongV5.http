@@ -1,0 +1,35 @@
+@MicroserviceSongV5_HostAddress = http://localhost:5286
+
+### GET /api/song -> 200 OK (lista de canciones)
+GET {{MicroserviceSongV5_HostAddress}}/api/song
+Accept: application/json
+
+### GET /api/song/1 -> 200 OK o 404 Not Found
+GET {{MicroserviceSongV5_HostAddress}}/api/song/1
+Accept: application/json
+
+### POST /api/song -> 201 Created (el ID lo genera SQL Server)
+POST {{MicroserviceSongV5_HostAddress}}/api/song
+Content-Type: application/json
+
+{
+  "songName": "Bohemian Rhapsody",
+  "songPath": "/music/queen/bohemian-rhapsody.mp3",
+  "plays": 0
+}
+
+### PUT /api/song/1 -> 204 No Content (400 si id != idSong, 404 si no existe)
+PUT {{MicroserviceSongV5_HostAddress}}/api/song/1
+Content-Type: application/json
+
+{
+  "idSong": 1,
+  "songName": "Bohemian Rhapsody (Remastered)",
+  "songPath": "/music/queen/bohemian-rhapsody-remastered.mp3",
+  "plays": 15
+}
+
+### DELETE /api/song/1 -> 204 No Content o 404 Not Found
+DELETE {{MicroserviceSongV5_HostAddress}}/api/song/1
+
+###
